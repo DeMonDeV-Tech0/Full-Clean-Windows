@@ -57,4 +57,5 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 5.Suivez les instructions à l’écran pour choisir les options de nettoyage souhaitées.
 
-Pour certaines opérations (comme le vidage de la mémoire virtuelle), un redémarrage du système peut être nécessaire pour appliquer les changements.
+Pour certaines opérations (comme le vidage de la mémoire virtuelle), un redémarrage du système peut être nécessaire pour appliquer les changements
+
