@@ -10,6 +10,8 @@ Ce script PowerShell interactif permet de nettoyer efficacement un système Wind
 
 - Nettoyage des fichiers temporaires utilisateur et système  
 - Vidage de la corbeille  
+- **Nettoyage du cache Shaders (DirectX & NVIDIA) pour l'optimisation Gaming**
+- **Suppression des logs de télémétrie et tracking système**
 - Activation du vidage du fichier d’échange (mémoire virtuelle) au redémarrage  
 - Libération partielle de la mémoire RAM  
 - Vidage du cache DNS  
@@ -17,7 +19,7 @@ Ce script PowerShell interactif permet de nettoyer efficacement un système Wind
 - Suppression des journaux d’événements (.evtx)  
 - Suppression des fichiers de dump système  
 - Suppression du cache Prefetch  
-- Nettoyage des caches de navigateurs : Chrome et Edge (autres navigateurs détectés si installés)  
+- Nettoyage des caches de navigateurs : Chrome, Edge, Brave, Firefox, Opera  
 - Affichage des 10 processus les plus gourmands en RAM  
 - Menu interactif simple d’utilisation
 
@@ -51,11 +53,10 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 💡 Cette commande change la stratégie temporairement pour la session en cours (aucun risque pour le système).
 
-4.Puis une fois dans le dossier ou emplacement du fichier lancer avec la commande :
+4. Puis une fois dans le dossier ou emplacement du fichier lancer avec la commande :
 
 .\Menu-Full-Clean.ps1
 
-5.Suivez les instructions à l’écran pour choisir les options de nettoyage souhaitées.
+5. Suivez les instructions à l’écran pour choisir les options de nettoyage souhaitées.
 
 Pour certaines opérations (comme le vidage de la mémoire virtuelle), un redémarrage du système peut être nécessaire pour appliquer les changements
-

@@ -17,7 +17,8 @@ function Vider-Corbeille {
     try {
         Clear-RecycleBin -Force -ErrorAction Stop
         Write-Host "✔️ Corbeille vidée"
-    } catch {
+    }
+    catch {
         Write-Host "⚠️ Impossible de vider la corbeille (droits insuffisants ou autre)." -ForegroundColor Yellow
     }
 }
@@ -27,7 +28,8 @@ function Activer-Vidage-Pagefile {
     try {
         Set-ItemProperty -Path "Registry::HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" -Name ClearPageFileAtShutdown -Value 1
         Write-Host "✔️ Vidage activé"
-    } catch {
+    }
+    catch {
         Write-Host "❌ Erreur lors de la modification de la clé de registre. Droits administrateur requis." -ForegroundColor Red
     }
 }
@@ -64,7 +66,8 @@ function Nettoyer-WindowsUpdate {
             Write-Host "✔️ Service Windows Update arrêté"
             Remove-Item -Path "C:\Windows\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
             Write-Host "✔️ Cache Windows Update nettoyé"
-        } else {
+        }
+        else {
             Write-Host "❌ Impossible d'arrêter le service wuauserv dans le délai imparti." -ForegroundColor Red
         }
 
@@ -80,11 +83,13 @@ function Nettoyer-WindowsUpdate {
 
         if ((Get-Service -Name wuauserv).Status -eq 'Running') {
             Write-Host "✔️ Service Windows Update redémarré"
-        } else {
+        }
+        else {
             Write-Host "❌ Impossible de démarrer le service wuauserv dans le délai imparti." -ForegroundColor Red
         }
 
-    } catch {
+    }
+    catch {
         Write-Host "⚠️ Erreur lors du nettoyage Windows Update." -ForegroundColor Yellow
     }
 }
@@ -96,10 +101,12 @@ function Supprimer-Logs {
         Get-ChildItem -Path $logsPath -Filter *.evtx | ForEach-Object {
             try {
                 Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
-            } catch {}
+            }
+            catch {}
         }
         Write-Host "✔️ Journaux supprimés (fichiers logs .evtx)" -ForegroundColor Green
-    } catch {
+    }
+    catch {
         Write-Host "⚠️ Erreur lors de la suppression des logs." -ForegroundColor Yellow
     }
 }
@@ -116,6 +123,26 @@ function Supprimer-Prefetch {
     Remove-Item "C:\Windows\Prefetch\*" -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "✔️ Prefetch vidé"
 }
+
+# --- NOUVELLES FONCTIONS  ---
+
+function Nettoyer-Shaders {
+    Write-Host "🎮 Nettoyage du cache des Shaders (DirectX & NVIDIA)..." -ForegroundColor Cyan
+    $DXCache = "$env:LOCALAPPDATA\Microsoft\DirectX Shader Cache"
+    if (Test-Path $DXCache) { Remove-Item -Path "$DXCache\*" -Recurse -Force -ErrorAction SilentlyContinue }
+    $NVCache = "$env:LOCALAPPDATA\NVIDIA\DXCache"
+    if (Test-Path $NVCache) { Remove-Item -Path "$NVCache\*" -Recurse -Force -ErrorAction SilentlyContinue }
+    Write-Host "✔️ Cache Shaders vidé (Optimisation Gaming)"
+}
+
+function Nettoyer-Telemetrie {
+    Write-Host "🕵️ Nettoyage des logs de télémétrie et tracking..." -ForegroundColor Cyan
+    $diagPath = "C:\ProgramData\Microsoft\Diagnosis\DownloadedSettings\*"
+    if (Test-Path $diagPath) { Remove-Item -Path $diagPath -Recurse -Force -ErrorAction SilentlyContinue }
+    Write-Host "✔️ Logs de télémétrie supprimés"
+}
+
+# -------------------------------------
 
 function NettoyerCacheNavigateurs {
     param(
@@ -146,7 +173,8 @@ function NettoyerCacheNavigateurs {
 
     if ($profilesAvecCache.Count -eq 0) {
         Write-Host "⚠️ Aucun cache trouvé pour $nomNavigateur" -ForegroundColor Yellow
-    } else {
+    }
+    else {
         Write-Host "🧹 Nettoyage du cache $nomNavigateur pour les profils :" -ForegroundColor Cyan
         foreach ($profile in $profilesAvecCache) {
             $cachePath = Join-Path $profile.FullName "Cache"
@@ -162,12 +190,12 @@ function NettoyerCacheNavigateurs {
 }
 
 # Chemins des profils
-$chromePath   = "$env:LOCALAPPDATA\Google\Chrome\User Data"
-$edgePath     = "$env:LOCALAPPDATA\Microsoft\Edge\User Data"
-$firefoxPath  = "$env:APPDATA\Mozilla\Firefox\Profiles"
-$operaPath    = "$env:APPDATA\Opera Software\Opera Stable"
-$operaGXPath  = "$env:APPDATA\Opera Software\Opera GX Stable"
-$bravePath    = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data"
+$chromePath = "$env:LOCALAPPDATA\Google\Chrome\User Data"
+$edgePath = "$env:LOCALAPPDATA\Microsoft\Edge\User Data"
+$firefoxPath = "$env:APPDATA\Mozilla\Firefox\Profiles"
+$operaPath = "$env:APPDATA\Opera Software\Opera Stable"
+$operaGXPath = "$env:APPDATA\Opera Software\Opera GX Stable"
+$bravePath = "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data"
 
 function Nettoyer-TousCachesNavigateurs {
     NettoyerCacheNavigateurs -nomNavigateur "Chrome" -cheminBaseProfiles $chromePath
@@ -181,8 +209,8 @@ function Nettoyer-TousCachesNavigateurs {
 function Top-Processus {
     Write-Host "📊 Top 10 des processus gourmands en RAM :" -ForegroundColor Green
     Get-Process | Sort-Object WorkingSet -Descending | 
-        Select-Object -First 10 Name, Id, @{Name="Mémoire (MB)";Expression={"{0:N2}" -f ($_.WorkingSet / 1MB)}} | 
-        Format-Table -AutoSize
+    Select-Object -First 10 Name, Id, @{Name = "Mémoire (MB)"; Expression = { "{0:N2}" -f ($_.WorkingSet / 1MB) } } | 
+    Format-Table -AutoSize
 }
 
 function Get-DisqueLibre {
@@ -199,7 +227,7 @@ function Show-ProgressMessage {
 }
 
 function Full-Clean {
-    $totalSteps = 11
+    $totalSteps = 13
     $currentStep = 0
 
     $freeBefore = Get-DisqueLibre
@@ -210,6 +238,14 @@ function Full-Clean {
     Show-ProgressMessage -Step $currentStep -TotalSteps $totalSteps
 
     Vider-Corbeille
+    $currentStep++
+    Show-ProgressMessage -Step $currentStep -TotalSteps $totalSteps
+
+    Nettoyer-Shaders
+    $currentStep++
+    Show-ProgressMessage -Step $currentStep -TotalSteps $totalSteps
+
+    Nettoyer-Telemetrie
     $currentStep++
     Show-ProgressMessage -Step $currentStep -TotalSteps $totalSteps
 
@@ -257,8 +293,8 @@ function Full-Clean {
 function Show-Header {
     Clear-Host
     Write-Host ("=" * 48) -ForegroundColor Yellow
-    Write-Host "     Script Full Clean Windows - by DemonDeV-tech" -ForegroundColor Cyan
-    Write-Host "           Exécutez en tant qu’administrateur" -ForegroundColor Cyan
+    Write-Host "      Script Full Clean Windows - by DemonDeV-tech" -ForegroundColor Cyan
+    Write-Host "            Exécutez en tant qu’administrateur" -ForegroundColor Cyan
     Write-Host ("=" * 48) -ForegroundColor Yellow
     Write-Host ""
 }
@@ -275,16 +311,18 @@ function Show-Menu {
     $menuItems = @(
         "[1]  🧹 Nettoyer les fichiers temporaires",
         "[2]  🗑️ Vider la corbeille",
-        "[3]  💾 Activer le vidage de la mémoire virtuelle",
-        "[4]  🧠 Libérer la mémoire RAM",
-        "[5]  🌐 Vider le cache DNS",
-        "[6]  🪣 Nettoyer Windows Update",
-        "[7]  📜 Supprimer les logs d’événements",
-        "[8]  💣 Supprimer les fichiers de dump",
-        "[9]  ⚡ Supprimer le cache Prefetch",
-        "[10] 📊 Afficher les processus gourmands",
-        "[11] 🌐 Nettoyer le cache des navigateurs",
-        "[12] 🔥 Lancer le nettoyage complet",
+        "[3]  🎮 Nettoyer le cache Shaders (Gaming)",
+        "[4]  🕵️ Nettoyer la Télémétrie",
+        "[5]  💾 Activer le vidage de la mémoire virtuelle",
+        "[6]  🧠 Libérer la mémoire RAM",
+        "[7]  🌐 Vider le cache DNS",
+        "[8]  🪣 Nettoyer Windows Update",
+        "[9]  📜 Supprimer les logs d’événements",
+        "[10] 💣 Supprimer les fichiers de dump",
+        "[11] ⚡ Supprimer le cache Prefetch",
+        "[12] 📊 Afficher les processus gourmands",
+        "[13] 🌐 Nettoyer le cache des navigateurs",
+        "[14] 🔥 Lancer le nettoyage complet",
         "[0]  🚪 Quitter"
     )
 
@@ -307,17 +345,19 @@ do {
     switch ($choix) {
         "1" { Nettoyer-Temp; Attendre-Confirmation }
         "2" { Vider-Corbeille; Attendre-Confirmation }
-        "3" { Activer-Vidage-Pagefile; Attendre-Confirmation }
-        "4" { Liberer-RAM; Attendre-Confirmation }
-        "5" { Vider-DNS; Attendre-Confirmation }
-        "6" { Nettoyer-WindowsUpdate; Attendre-Confirmation }
-        "7" { Supprimer-Logs; Attendre-Confirmation }
-        "8" { Supprimer-Dumps; Attendre-Confirmation }
-        "9" { Supprimer-Prefetch; Attendre-Confirmation }
-        "10" { Top-Processus; Attendre-Confirmation }
-        "11" { Nettoyer-TousCachesNavigateurs; Attendre-Confirmation }
-        "12" { Full-Clean; Attendre-Confirmation }
+        "3" { Nettoyer-Shaders; Attendre-Confirmation }
+        "4" { Nettoyer-Telemetrie; Attendre-Confirmation }
+        "5" { Activer-Vidage-Pagefile; Attendre-Confirmation }
+        "6" { Liberer-RAM; Attendre-Confirmation }
+        "7" { Vider-DNS; Attendre-Confirmation }
+        "8" { Nettoyer-WindowsUpdate; Attendre-Confirmation }
+        "9" { Supprimer-Logs; Attendre-Confirmation }
+        "10" { Supprimer-Dumps; Attendre-Confirmation }
+        "11" { Supprimer-Prefetch; Attendre-Confirmation }
+        "12" { Top-Processus; Attendre-Confirmation }
+        "13" { Nettoyer-TousCachesNavigateurs; Attendre-Confirmation }
+        "14" { Full-Clean; Attendre-Confirmation }
         "0" { Write-Host "Au revoir !" -ForegroundColor Cyan; exit }
-        default { Write-Host "Choix invalide. Essayez encore." -ForegroundColor Red; Attendre-Confirmation }
+        default { Write-Host "Choix invalide." -ForegroundColor Red; Attendre-Confirmation }
     }
 } while ($true)
